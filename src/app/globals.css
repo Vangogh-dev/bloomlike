@@ -1,0 +1,383 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/spline-sans-mono/wght.css";
+
+/*
+ * Vernier's look comes from measuring instruments: satin steel, engraved rules, and one
+ * index mark. Colour is spent on data (up, down) and on the index; everything else is ink.
+ */
+
+:root {
+  color-scheme: light;
+  --bench: #e3e9ea;
+  --plate: #f5f8f8;
+  --well: #ffffff;
+  --ink: #13232b;
+  --quiet: #4d626b;
+  --rule: #c6d0d3;
+  --rule-strong: #93a4aa;
+  --index: #2a3fd1;
+  --index-wash: #dfe3fa;
+  --on-index: #ffffff;
+  --up: #00705f;
+  --down: #bf3216;
+  --up-wash: #cfe8e2;
+  --down-wash: #f7dad2;
+  --s1: #2a3fd1;
+  --s2: #d2691e;
+  --s3: #008f7a;
+  --s4: #a08200;
+  --s5: #b03a8c;
+  --avg1: #d2691e;
+  --avg2: #6f5b8f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) {
+    color-scheme: dark;
+    --bench: #0c171c;
+    --plate: #132128;
+    --well: #0a1317;
+    --ink: #dfe9eb;
+    --quiet: #93a9b1;
+    --rule: #253841;
+    --rule-strong: #4b636d;
+    --index: #9aa9ff;
+    --index-wash: #223056;
+    --on-index: #0c171c;
+    --up: #4cc9b0;
+    --down: #ff8468;
+    --up-wash: #14423c;
+    --down-wash: #4c2820;
+    --s1: #7f92ff;
+    --s2: #d9772e;
+    --s3: #1fae90;
+    --s4: #b8860b;
+    --s5: #d268ae;
+    --avg1: #d9772e;
+    --avg2: #a48fc4;
+  }
+}
+
+:root[data-theme="night"] {
+  color-scheme: dark;
+  --bench: #0c171c;
+  --plate: #132128;
+  --well: #0a1317;
+  --ink: #dfe9eb;
+  --quiet: #93a9b1;
+  --rule: #253841;
+  --rule-strong: #4b636d;
+  --index: #9aa9ff;
+  --index-wash: #223056;
+  --on-index: #0c171c;
+  --up: #4cc9b0;
+  --down: #ff8468;
+  --up-wash: #14423c;
+  --down-wash: #4c2820;
+  --s1: #7f92ff;
+  --s2: #d9772e;
+  --s3: #1fae90;
+  --s4: #b8860b;
+  --s5: #d268ae;
+  --avg1: #d9772e;
+  --avg2: #a48fc4;
+}
+
+@theme inline {
+  --color-bench: var(--bench);
+  --color-plate: var(--plate);
+  --color-well: var(--well);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-index: var(--index);
+  --color-index-wash: var(--index-wash);
+  --color-on-index: var(--on-index);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-up-wash: var(--up-wash);
+  --color-down-wash: var(--down-wash);
+  --font-sans: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Spline Sans Mono Variable", ui-monospace, Menlo, monospace;
+  --text-2xs: 0.72rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.78rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.84rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.94rem;
+  --text-base--line-height: 1.45rem;
+  --breakpoint-rail: 80rem;
+}
+
+@layer base {
+  html {
+    background: var(--bench);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bench);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--index);
+    outline-offset: 1px;
+  }
+  ::selection {
+    background: var(--index-wash);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+  }
+}
+
+@layer components {
+  /* Widths of one typeface do the work that several typefaces usually do. */
+  .wide {
+    font-stretch: 122%;
+  }
+  .narrow {
+    font-stretch: 84%;
+  }
+  .num {
+    font-stretch: 88%;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* An engraved scale: small ticks every 8px, tall ones every 40px. */
+  .ruled {
+    background-image:
+      repeating-linear-gradient(90deg, var(--rule-strong) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, var(--rule-strong) 0 1px, transparent 1px 8px);
+    background-size: 40px 9px, 8px 5px;
+    background-repeat: repeat-x;
+    background-position: left bottom;
+  }
+  .ruled-top {
+    background-position: left top;
+  }
+
+  .panel {
+    background: var(--plate);
+    border: 1px solid var(--rule);
+    min-width: 0;
+  }
+  .panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.75rem 0.4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .panel-title {
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
+
+  .up {
+    color: var(--up);
+  }
+  .down {
+    color: var(--down);
+  }
+  .flat {
+    color: var(--quiet);
+  }
+
+  .sheet {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .sheet th {
+    font-weight: 500;
+    font-size: var(--text-xs);
+    color: var(--quiet);
+    text-align: right;
+    padding: 0.35rem 0.6rem;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  .sheet td {
+    text-align: right;
+    padding: 0.3rem 0.6rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+  }
+  .sheet tr:last-child td {
+    border-bottom: 0;
+  }
+  .sheet th:first-child,
+  .sheet td:first-child {
+    text-align: left;
+    padding-left: 0.75rem;
+  }
+  .sheet th:last-child,
+  .sheet td:last-child {
+    padding-right: 0.75rem;
+  }
+
+  /* Rows and list items the arrow keys move through. */
+  .row {
+    position: relative;
+  }
+  .row:hover {
+    background: color-mix(in srgb, var(--index-wash) 45%, transparent);
+  }
+  .row:has([data-nav]:focus),
+  .row[data-current="true"] {
+    background: var(--index-wash);
+    box-shadow: inset 3px 0 0 var(--index);
+  }
+  [data-nav]:focus {
+    outline: none;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2rem;
+    padding: 0 0.8rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--plate);
+    color: var(--ink);
+    font-weight: 550;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    border-color: var(--ink);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .btn-primary {
+    background: var(--index);
+    border-color: var(--index);
+    color: var(--on-index);
+  }
+  .btn-primary:hover {
+    border-color: var(--ink);
+  }
+  .field {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0 0.7rem;
+    background: var(--well);
+    border: 1px solid var(--rule-strong);
+    color: var(--ink);
+  }
+  .field:focus {
+    outline: 2px solid var(--index);
+    outline-offset: -1px;
+  }
+  .field::placeholder {
+    color: var(--quiet);
+    opacity: 1;
+  }
+  .key {
+    display: inline-block;
+    min-width: 1.35rem;
+    padding: 0 0.3rem;
+    border: 1px solid var(--rule-strong);
+    border-bottom-width: 2px;
+    background: var(--plate);
+    font-size: var(--text-2xs);
+    line-height: 1.05rem;
+    text-align: center;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .sim {
+    display: inline-block;
+    padding: 0 0.28rem;
+    border: 1px dashed var(--rule-strong);
+    font-size: 0.66rem;
+    line-height: 0.95rem;
+    font-weight: 600;
+    color: var(--quiet);
+    vertical-align: 0.08em;
+    margin-left: 0.15rem;
+  }
+  .tab {
+    padding: 0.3rem 0.6rem;
+    font-weight: 550;
+    color: var(--quiet);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .tab:hover {
+    color: var(--ink);
+  }
+  .tab[aria-pressed="true"],
+  .tab[aria-current="page"] {
+    color: var(--ink);
+    border-bottom-color: var(--index);
+  }
+  .link {
+    color: var(--index);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .sheet td {
+      padding-top: 0.62rem;
+      padding-bottom: 0.62rem;
+    }
+    .btn {
+      min-height: 2.6rem;
+    }
+    .field {
+      min-height: 2.75rem;
+      font-size: 1rem;
+    }
+    .tab {
+      padding: 0.65rem 0.75rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick-up {
+    animation: tick-up 900ms ease-out;
+  }
+  .tick-down {
+    animation: tick-down 900ms ease-out;
+  }
+  .slide {
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+/* Placeholders only appear if a screen takes long enough to notice. */
+.late {
+  animation: late 160ms 120ms both;
+}
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tick-up {
+  from {
+    background: var(--up-wash);
+  }
+}
+@keyframes tick-down {
+  from {
+    background: var(--down-wash);
+  }
+}

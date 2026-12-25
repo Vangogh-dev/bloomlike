@@ -1,0 +1,226 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AssetClass {
+  STOCK
+  ETF
+  CRYPTO
+  FX
+}
+
+enum Interval {
+  M5
+  M15
+  D1
+}
+
+enum Theme {
+  SYSTEM
+  DAY
+  NIGHT
+}
+
+model User {
+  id                String       @id @default(cuid())
+  email             String       @unique
+  name              String
+  passwordHash      String
+  theme             Theme        @default(SYSTEM)
+  /// When true, pressing any letter starts a command.
+  typeAnywhere      Boolean      @default(true)
+  activeWatchlistId String?
+  createdAt         DateTime     @default(now())
+  watchlists        Watchlist[]
+  screens           Screen[]
+  commands          CommandLog[]
+}
+
+model Instrument {
+  id             Int             @id @default(autoincrement())
+  symbol         String          @unique
+  name           String
+  assetClass     AssetClass
+  exchange       String?
+  currency       String          @default("USD")
+  sector         String?
+  industry       String?
+  headquarters   String?
+  /// SEC Central Index Key, used for filings.
+  cik            Int?
+  /// Orders search results: featured names first.
+  rank           Int             @default(1000)
+  quote          Quote?
+  metric         Metric?
+  bars           Bar[]
+  news           NewsLink[]
+  watchlistItems WatchlistItem[]
+
+  @@index([assetClass])
+  @@index([sector])
+}
+
+model Quote {
+  instrumentId  Int        @id
+  instrument    Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+  price         Float
+  previousClose Float
+  change        Float
+  changePct     Float
+  open          Float?
+  high          Float?
+  low           Float?
+  volume        Float?
+  /// When the price was true, according to the provider.
+  asOf          DateTime
+  source        String
+  /// When we last asked.
+  fetchedAt     DateTime   @default(now())
+
+  @@index([changePct])
+}
+
+model Bar {
+  instrumentId Int
+  interval     Interval
+  ts           DateTime
+  open         Float
+  high         Float
+  low          Float
+  close        Float
+  volume       Float
+  source       String
+  instrument   Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+
+  @@id([instrumentId, interval, ts])
+}
+
+model Metric {
+  instrumentId  Int        @id
+  instrument    Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+  // Fundamentals. Null means not reported or not covered.
+  marketCap     Float?
+  peTtm         Float?
+  epsTtm        Float?
+  dividendYield Float?
+  beta          Float?
+  netMargin     Float?
+  revenueGrowth Float?
+  fundSource    String?
+  fundAt        DateTime?
+  // Computed from daily bars.
+  return1w      Float?
+  return1m      Float?
+  returnYtd     Float?
+  return1y      Float?
+  high52w       Float?
+  low52w        Float?
+  /// 0 at the 52-week low, 100 at the high.
+  rangePct      Float?
+  avgVolume     Float?
+  sma50         Float?
+  sma200        Float?
+  /// Last 30 daily closes, oldest first.
+  spark         Float[]
+  techSource    String?
+  techAt        DateTime?
+
+  @@index([marketCap])
+}
+
+model NewsItem {
+  id          String     @id @default(cuid())
+  /// Provider plus its own id, so refetching never duplicates.
+  externalId  String     @unique
+  headline    String
+  summary     String     @default("")
+  publisher   String
+  url         String?
+  topic       String
+  source      String
+  publishedAt DateTime
+  links       NewsLink[]
+
+  @@index([publishedAt(sort: Desc)])
+  @@index([topic, publishedAt(sort: Desc)])
+}
+
+model NewsLink {
+  newsId       String
+  instrumentId Int
+  news         NewsItem   @relation(fields: [newsId], references: [id], onDelete: Cascade)
+  instrument   Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+
+  @@id([newsId, instrumentId])
+  @@index([instrumentId])
+}
+
+model Watchlist {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  position  Int             @default(0)
+  createdAt DateTime        @default(now())
+  items     WatchlistItem[]
+
+  @@unique([userId, name])
+}
+
+model WatchlistItem {
+  watchlistId  String
+  instrumentId Int
+  position     Int        @default(0)
+  addedAt      DateTime   @default(now())
+  watchlist    Watchlist  @relation(fields: [watchlistId], references: [id], onDelete: Cascade)
+  instrument   Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+
+  @@id([watchlistId, instrumentId])
+}
+
+model Screen {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  query     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, name])
+}
+
+model CommandLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  input     String
+  ok        Boolean
+  target    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+model SyncState {
+  /// For example "bars:42:D1" or "news:42".
+  key       String   @id
+  source    String
+  syncedAt  DateTime @default(now())
+  /// For bars: the earliest date requested so far.
+  coversFrom DateTime?
+}
+
+/// Fixed-window counters. Provider budgets use "calls:alpaca", sign-in throttling
+/// uses "signin:<email>".
+model RateWindow {
+  key      String
+  startsAt DateTime
+  count    Int      @default(0)
+
+  @@id([key, startsAt])
+}
